@@ -68,8 +68,8 @@ fun AppRoot(vm: AppViewModel = viewModel()) {
         ) {
             when (tab) {
                 0 -> CalculatorScreen(vm, snackbar)
-                1 -> Text("Lista")
-                else -> Text("Materiale")
+                1 -> EstimateScreen(vm)
+                else -> MaterialsScreen(vm)
             }
         }
     }
