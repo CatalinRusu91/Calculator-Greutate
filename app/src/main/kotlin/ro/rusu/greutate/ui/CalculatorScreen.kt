@@ -29,6 +29,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
@@ -52,6 +53,7 @@ import ro.rusu.greutate.core.formatDim
 import ro.rusu.greutate.core.formatKg
 import ro.rusu.greutate.core.formatNumber
 import ro.rusu.greutate.core.parseNumber
+import ro.rusu.greutate.core.positiveFieldError
 import ro.rusu.greutate.core.sectionArea
 import ro.rusu.greutate.core.weightOf
 
@@ -78,6 +80,9 @@ fun CalculatorScreen(vm: AppViewModel, snackbar: SnackbarHostState) {
     val touched = rememberSaveable(saver = stringMapSaver) { mutableStateMapOf<String, String>() }
     var materialId by rememberSaveable { mutableStateOf(materials.first().id) }
     val material = materials.find { it.id == materialId } ?: materials.first()
+    LaunchedEffect(materials) {
+        if (materials.none { it.id == materialId }) materialId = materials.first().id
+    }
     val scope = rememberCoroutineScope()
 
     val dims: Map<Dim, Double?> = section.dims.associateWith { parseNumber(fields[key(section, it)] ?: "") }
@@ -117,9 +122,8 @@ fun CalculatorScreen(vm: AppViewModel, snackbar: SnackbarHostState) {
                     val k = key(section, dim)
                     val error = when {
                         touched[k] == null -> null
-                        dim == null -> if (lengthOk) null else MUST_BE_POSITIVE
-                        invalidDim?.dim == dim -> invalidDim.message
-                        else -> null
+                        else -> positiveFieldError(fields[k] ?: "")
+                            ?: invalidDim?.takeIf { dim != null && it.dim == dim && it.message != MUST_BE_POSITIVE }?.message
                     }
                     OutlinedTextField(
                         value = fields[k] ?: "",

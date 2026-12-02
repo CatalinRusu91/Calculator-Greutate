@@ -23,4 +23,16 @@ class NumbersTest {
     @Test fun formatDimThousands() = assertEquals("6000", formatDim(6000.0))
 
     @Test fun formatNumberGroupsThousands() = assertEquals("12.345,68", formatNumber(12345.678, 2))
+
+    private val mustBePositive = "Introdu o valoare mai mare decât 0"
+
+    @Test fun fieldErrorEmpty() = assertEquals(mustBePositive, positiveFieldError(""))
+    @Test fun fieldErrorNegative() = assertEquals(mustBePositive, positiveFieldError("-3"))
+    @Test fun fieldErrorGarbage() = assertEquals(mustBePositive, positiveFieldError("-"))
+    @Test fun fieldErrorValid() = assertNull(positiveFieldError("0,5"))
+    @Test fun fieldErrorTypingZeroPrefix() {
+        assertNull(positiveFieldError("0"))
+        assertNull(positiveFieldError("0,"))
+        assertNull(positiveFieldError("0.0"))
+    }
 }

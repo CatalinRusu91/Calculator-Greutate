@@ -19,10 +19,11 @@ val DEFAULT_MATERIALS: List<Material> = listOf(
 
 object Materials {
     fun add(list: List<Material>, name: String, density: Double): List<Material> {
+        // Random ids are never reused, so a stale selection can't silently match a new material.
         val ids = list.map { it.id }.toSet()
-        var n = list.size + 1
-        while ("custom-$n" in ids) n++
-        return list + Material("custom-$n", name, density)
+        var id: String
+        do { id = "custom-" + java.util.UUID.randomUUID().toString().take(8) } while (id in ids)
+        return list + Material(id, name, density)
     }
 
     fun update(list: List<Material>, m: Material): List<Material> =

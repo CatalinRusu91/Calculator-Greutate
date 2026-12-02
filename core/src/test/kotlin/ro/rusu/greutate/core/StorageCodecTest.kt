@@ -32,4 +32,15 @@ class StorageCodecTest {
 
     @Test fun unknownSectionIsNull() =
         assertNull(StorageCodec.decodeEstimate("v1\n1\tHEXAGON\tA=1\t6000\tOțel\t7850\t1"))
+
+    @Test fun duplicateMaterialIdsIsNull() =
+        assertNull(StorageCodec.decodeMaterials("v1\nx\tA\t1.0\nx\tB\t2.0"))
+
+    @Test fun emptyMaterialIdIsNull() = assertNull(StorageCodec.decodeMaterials("v1\n\tA\t1.0"))
+
+    @Test fun duplicateEstimateIdsIsNull() = assertNull(
+        StorageCodec.decodeEstimate(
+            "v1\n1\tPLATE\tB=1.0,T=1.0\t1.0\tO\t1.0\t1\n1\tPLATE\tB=1.0,T=1.0\t1.0\tO\t1.0\t1"
+        )
+    )
 }

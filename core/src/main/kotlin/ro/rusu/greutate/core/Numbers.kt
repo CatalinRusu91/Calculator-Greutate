@@ -31,3 +31,16 @@ fun formatKg(kg: Double): String {
     val base = "${formatNumber(kg, 2)} kg"
     return if (kg >= 1000.0) "$base (${formatNumber(kg / 1000.0, 2)} t)" else base
 }
+
+private val partialZero = Regex("^0+([.,]0*)?$")
+
+/**
+ * Error to show under a touched numeric field, or null. Values still being typed that start
+ * with zero ("0", "0,", "0,0" on the way to "0,05") are not flagged.
+ */
+fun positiveFieldError(text: String): String? {
+    val t = text.trim()
+    if (partialZero.matches(t)) return null
+    val v = parseNumber(t)
+    return if (v == null || v <= 0.0) "Introdu o valoare mai mare decât 0" else null
+}

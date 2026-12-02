@@ -40,4 +40,11 @@ class MaterialTest {
         assertEquals(Material("otel", "Oțel S355", 7860.0), r.first())
         assertEquals(12, r.size)
     }
+
+    @Test fun addNeverReusesIdOfDeletedMaterial() {
+        val a = Materials.add(DEFAULT_MATERIALS, "Tablă", 7850.0)
+        val deletedId = a.last().id
+        val b = Materials.add(Materials.remove(a, deletedId), "Lemn OSB", 600.0)
+        assertTrue(b.last().id != deletedId)
+    }
 }
